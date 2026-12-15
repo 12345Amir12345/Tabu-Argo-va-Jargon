@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SO'ZLAR DUNYOSI: TABU, ARGO VA JARGON</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a 60%, #020617);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-serif-cert {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(245, 158, 11, 0.7); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-float { animation: float 3.5s ease-in-out infinite; }
+        .animate-glow { animation: pulseGlow 2.5s infinite; }
+        .animate-pop { animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+
+        /* Glassmorphism cards */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-card-hover {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6), 0 0 20px rgba(245, 158, 11, 0.15);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+        /* Print styles for certificate */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-printable, #certificate-printable * { visibility: visible; }
+            #certificate-printable {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Particle / Confetti Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Custom Notification Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Home Button -->
+            <button onclick="switchView('dashboard')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg group-hover:scale-105 transition-transform">
+                    📚
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">
+                        SO'ZLAR DUNYOSI
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium tracking-wider uppercase">Tabu • Argo • Jargon</p>
+                </div>
+            </button>
+
+            <!-- Player Stats HUD -->
+            <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+                <!-- Rank Badge -->
+                <div class="hidden md:flex items-center gap-2 bg-slate-900/80 border border-slate-700/70 px-3 py-1.5 rounded-xl">
+                    <span class="text-amber-400 text-sm">👑</span>
+                    <div>
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Unvon</div>
+                        <div id="hud-rank" class="text-xs font-bold text-amber-300">Boshlang'ich</div>
+                    </div>
+                </div>
+
+                <!-- XP Counter -->
+                <div class="flex items-center gap-2 bg-slate-900/80 border border-indigo-500/30 px-3 py-1.5 rounded-xl">
+                    <span class="text-indigo-400 text-sm">⚡</span>
+                    <div>
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Tajriba</div>
+                        <div class="text-xs font-extrabold text-white"><span id="hud-xp">0</span> XP</div>
+                    </div>
+                </div>
+
+                <!-- Streak Counter -->
+                <div class="flex items-center gap-1.5 bg-slate-900/80 border border-orange-500/30 px-3 py-1.5 rounded-xl">
+                    <span class="text-orange-400 text-sm">🔥</span>
+                    <div>
+                        <div class="text-[10px] text-slate-400 uppercase font-semibold">Seriya</div>
+                        <div class="text-xs font-extrabold text-orange-300"><span id="hud-streak">0</span>x</div>
+                    </div>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="sound-toggle" onclick="toggleSound()" title="Ovozni yoqish/o'chirish" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+                    🔊
+                </button>
+
+                <!-- Home / Map Button -->
+                <button onclick="switchView('dashboard')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/30 transition flex items-center gap-1.5">
+                    <span>🗺️</span> <span class="hidden sm:inline">Xarita</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main id="app-content" class="max-w-6xl mx-auto px-4 py-6 sm:py-10">
+        <!-- Views are dynamically rendered here -->
+    </main>
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-rose-500/30 animate-pop">
+            <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl mb-4">⚠️</div>
+            <h3 class="text-xl font-bold text-white mb-2">Natijalarni tozalash</h3>
+            <p class="text-slate-300 text-sm mb-6">Barcha to'plangan XP ballar, yutuqlar va bosqich natijalari o'chiriladi. Davom etishni xohlaysizmi?</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">Bekor qilish</button>
+                <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">Ha, tozalash</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. WEB AUDIO API SOUND ENGINE (No external audio files needed)
+        // =========================================================================
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+            playTone(freq, type, duration, vol = 0.15, delay = 0) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) { /* Audio blocked before interaction */ }
+            }
+            click() { this.playTone(520, 'sine', 0.08, 0.1); }
+            correct() {
+                this.playTone(523.25, 'triangle', 0.14, 0.18, 0);
+                this.playTone(659.25, 'triangle', 0.14, 0.18, 0.08);
+                this.playTone(783.99, 'triangle', 0.25, 0.2, 0.16);
+            }
+            wrong() {
+                this.playTone(220, 'sawtooth', 0.18, 0.14, 0);
+                this.playTone(175, 'sawtooth', 0.28, 0.14, 0.12);
+            }
+            levelUp() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, i) => this.playTone(n, 'sine', 0.25, 0.2, i * 0.1));
+            }
+            tick() { this.playTone(880, 'sine', 0.04, 0.05); }
+        }
+        const sfx = new SoundEffects();
+
+        // =========================================================================
+        // 2. CONFETTI PARTICLE SYSTEM
+        // =========================================================================
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let particles = [];
+        let animId = null;
+
+        function resizeCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti(count = 90) {
+            const colors = ['#f59e0b', '#6366f1', '#10b981', '#ec4899', '#38bdf8', '#facc15'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: window.innerWidth / 2 + (Math.random() - 0.5) * 200,
+                    y: window.innerHeight * 0.45,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1.2) * 14,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    alpha: 1
+                });
+            }
+            if (!animId) renderConfetti();
+        }
+
+        function renderConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35; // gravity
+                p.rot += p.vRot;
+                p.alpha -= 0.012;
+
+                cCtx.save();
+                cCtx.globalAlpha = Math.max(0, p.alpha);
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rot * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                cCtx.restore();
+
+                if (p.alpha <= 0) particles.splice(idx, 1);
+            });
+            if (particles.length > 0) {
+                animId = requestAnimationFrame(renderConfetti);
+            } else {
+                animId = null;
+            }
+        }
+
+        // =========================================================================
+        // 3. EDUCATIONAL DATABASE (UZBEK LEXICOLOGY CONTENT)
+        // =========================================================================
+        const THEORY_DATA = [
+            {
+                id: 'tabu',
+                title: 'TABU VA EVFEMIZMLAR',
+                badge: 'Taqiqlangan va yumshatilgan so‘zlar',
+                color: 'from-rose-500 to-amber-500',
+                border: 'border-rose-500/40',
+                icon: '🚫',
+                definition: "Tabu — diniy e'tiqod, irim-sirim, axloqiy me'yorlar yoki chuqur hurmat yuzasidan ishlatilishi man etilgan so'zlardir. Tabu so'zlar o'rnini bosuvchi yumshoq, madaniyatli iboralar esa EVFEMIZM deyiladi.",
+                purpose: "Qo'rquvdan saqlanish, suhbatdoshga hurmat ko'rsatish va odob-axloqni saqlash.",
+                examples: [
+                    { raw: "Chayon / Ilon", safe: "Gazanda, oti yo'q, arg'amchi", note: "Qadimda nomini aytsa chaqadi deb qo'rqishgan." },
+                    { raw: "O'ldi", safe: "Vafot etdi, ko'z yumdi, olamdan o'tdi", note: "Yaqinlariga og'ir botmasligi uchun hurmat shakli." },
+                    { raw: "Kar / Ko'r", safe: "Qulog'i og'ir, ko'zi ojiz", note: "Inson sha'nini e'zozlash maqsadida." },
+                    { raw: "Qari kampir/chol", safe: "Nuroniylar, tabarruk yoshdagilar", note: "Keksalarga ehtirom belgisi." }
+                ]
+            },
+            {
+                id: 'argo',
+                title: 'ARGO (YASHIRIN TIL)',
+                badge: 'Sirli va yopiq guruhlar leksikasi',
+                color: 'from-purple-500 to-indigo-600',
+                border: 'border-purple-500/40',
+                icon: '🕵️',
+                definition: "Argo (fransuzcha 'argot') — ma'lum bir yopiq ijtimoiy guruh (masalan, qadimgi darveshlar, sayyor savdogarlar, o'g'rilar yoki ko'cha to'dalari) tomonidan begonalar tushunmasligi uchun maxsus yaratilgan sirli, shifrlangan so'zlar tizimi.",
+                purpose: "Sir saqlash, begona odamlardan ma'lumotni yashirish (konspiratsiya).",
+                examples: [
+                    { raw: "Loy / Qog'oz / Ko'k", safe: "Pul (yashirin ma'noda)", note: "Begonalar pul haqida gap ketayotganini sezmasligi uchun." },
+                    { raw: "Qizil shapka / Mentor", safe: "Militsiya / Nazoratchi", note: "Xavf haqida o'zaro maxfiy ogohlantirish." },
+                    { raw: "Shobir / G'alvir", safe: "O'g'irlik yoki cho'ntak kesish", note: "Kriminal muhitga xos maxfiy atama." },
+                    { raw: "Abdol tili (tarixiy)", safe: "Qadimgi sayyor savdogarlar argosi", note: "Bozorda narxni mijozga bildirmay kelishish uchun ishlatilgan." }
+                ]
+            },
+            {
+                id: 'jargon',
+                title: 'JARGON (GURUH VA KASB TILI)',
+                badge: 'Kasb, qiziqish va yoshlar leksikasi',
+                color: 'from-emerald-400 to-teal-600',
+                border: 'border-emerald-500/40',
+                icon: '💻',
+                definition: "Jargon — bir xil kasb, yosh, qiziqish yoki mashg'ulot bilan birlashgan odamlar (talabalar, dasturchilar, geymerlar, sportchilar) nutqiga xos bo'lgan, hissiy bo'yoqdor va norasmiy so'zlar.",
+                purpose: "O'z guruhiga mansublikni ko'rsatish, tezkor muloqot va hazil-mutoyiba (sir saqlash maqsadi yo'q!).",
+                examples: [
+                    { raw: "Bag / Deploi / Fishka", safe: "Dasturdagi xato / Ishga tushirish / O'ziga xoslik", note: "IT mutaxassislari (dasturchilar) jargoni." },
+                    { raw: "Stipuxa / Shpora / Dum", safe: "Stipendiya / Shpargalka / Topshirilmagan fan", note: "Talabalar orasidagi kundalik jargon." },
+                    { raw: "Imbalans / Krinj / Vayb", safe: "Muvozanatsiz / Uyaltiruvchi / Muhit", note: "Yoshlar va geymerlar jargoni." },
+                    { raw: "Matorni bo'g'ish / Rul", safe: "Dvigatelni zo'riqtirish / Boshqaruv", note: "Haydovchilar va avtoustalar jargoni." }
+                ]
+            }
+        ];
+
+        // Stage 1: Word Detective (15 questions)
+        const DETECTIVE_QUESTIONS = [
+            {
+                word: "«Stipuxa»",
+                context: "«Ertaga stipuxa tushsa, hammamiz oshga boramiz!»",
+                answer: "jargon",
+                explanation: "To'g'ri! «Stipuxa» (stipendiya) — talabalar guruhiga xos norasmiy talabalar jargoni."
+            },
+            {
+                word: "«Oti yo'q» (chayon o'rnida)",
+                context: "«Kechasi hovlida yurma, yerda oti yo'q yurgan bo'ladi.»",
+                answer: "tabu",
+                explanation: "Barakalla! Qadimda chayonning nomini aytsa chaqadi deb ishonishgan, shuning uchun nomi tabu qilingan."
+            },
+            {
+                word: "«Loy» (pul ma'nosida)",
+                context: "«Uning cho'ntagida ancha loy bor ekan, ehtiyot bo'lib ish qil.»",
+                answer: "argo",
+                explanation: "Ajoyib! «Loy» so'zi begonalar tushunmasligi uchun yopiq/kriminal guruhlar ishlatadigan maxfiy argo."
+            },
+            {
+                word: "«Bag» (Bug)",
+                context: "«Saytning to'lov qismida kichik bag chiqib qoldi, hozir tuzatamiz.»",
+                answer: "jargon",
+                explanation: "To'g'ri! «Bag» — dasturchilar (IT sohasi vakillari) ishlatadigan kasbiy jargon."
+            },
+            {
+                word: "«Olamdan o'tdi»",
+                context: "«Mahallamizning eng keksa nuroniysi kecha olamdan o'tdi.»",
+                answer: "tabu",
+                explanation: "To'g'ri! «O'ldi» so'zi o'rniga qo'llaniladigan hurmat va odob evfemizmi (tabu bilan bog'liq)."
+            },
+            {
+                word: "«Qizil shapka» (nazoratchi ma'nosida)",
+                context: "«Tezroq tarqalinglar, ko'cha boshida qizil shapka ko'rindi!»",
+                answer: "argo",
+                explanation: "Topdingiz! Xavf haqida begonalarga sezdirmay ogohlantirish uchun ishlatiladigan shifrlangan argo."
+            },
+            {
+                word: "«Dum» (qarz fan)",
+                context: "«Sessiyadan ikkita dumim qolib ketdi, yozgacha yopishim kerak.»",
+                answer: "jargon",
+                explanation: "Barakalla! Topshirilmagan imtihonni «dum» deyish — talabalar jargoni."
+            },
+            {
+                word: "«Ko'zi ojiz»",
+                context: "«Avtobusda ko'zi ojiz yo'lovchiga darhol joy bo'shatib berishdi.»",
+                answer: "tabu",
+                explanation: "To'g'ri! «Ko'r» so'zi qo'pol eshitilgani uchun axloqiy tabu sifatida «ko'zi ojiz» evfemizmi ishlatiladi."
+            },
+            {
+                word: "«Yakan» (qadimgi savdogarlar tilida pul)",
+                context: "«Qadimgi bozorda dallollar xaridor oldida narxni 'besh yakan' deb shivirlashardi.»",
+                answer: "argo",
+                explanation: "Ajoyib! Xaridor tushunmasligi uchun savdogarlar ishlatgan maxfiy kasbiy-yopiq argo."
+            },
+            {
+                word: "«Imbalans» (Imba)",
+                context: "«Yangi o'yindagi bu qahramon juda imba ekan, uni hech kim yenga olmayapti.»",
+                answer: "jargon",
+                explanation: "To'g'ri! Kompyuter o'yinchilari (geymerlar) jargoni."
+            },
+            {
+                word: "«Arg'amchi» (ilon o'rnida)",
+                context: "«Momoqaldiroqdan keyin dalada arg'amchi ko'payib ketadi.»",
+                answer: "tabu",
+                explanation: "Topdingiz! Ilon nomini to'g'ridan-to'g'ri aytmaslik uchun qo'llangan qadimiy tabu-evfemizm."
+            },
+            {
+                word: "«Shpora»",
+                context: "«Imtihon paytida shpora ishlatishga urinma, baribir foydasi yo'q.»",
+                answer: "jargon",
+                explanation: "To'g'ri! O'quvchi va talabalar orasida keng tarqalgan jargon so'z."
+            },
+            {
+                word: "«Boshqa narsa / Jin-arvoh»",
+                context: "«Tunda kulni bosma, boshqa narsalar tegib ketadi, deyishardi buvilarimiz.»",
+                answer: "tabu",
+                explanation: "Barakalla! Diniy-irimiy qo'rquv sababli 'jin' so'zini aytmaslik uchun ishlatilgan tabu."
+            },
+            {
+                word: "«Krinj»",
+                context: "«Sahmadagi bu hazil shu qadar krinj bo'ldiki, hamma uyalib ketdi.»",
+                answer: "jargon",
+                explanation: "To'g'ri! Zamonaviy yoshlar va internet foydalanuvchilari jargoni."
+            },
+            {
+                word: "«Zamon» (qadimgi abdollar argosida 'non')",
+                context: "«Qadimgi sayyor darveshlar begona davrada 'zamon keltiring' deb non so'rashgan.»",
+                answer: "argo",
+                explanation: "Ajoyib! Abdollar (qadimgi sayyor guruhlar) yaratgan maxfiy til — argo namunasi."
+            }
+        ];
+
+        // Stage 2: Tabu Master (Cultural Taboos & Euphemism Builder)
+        const TABOO_CHALLENGES = [
+            {
+                type: "Madaniy Tabu va Evfemizm",
+                target: "O'LMOQ (Vafot etmoq)",
+                forbidden: ["O'ldi", "Jon berdi", "Tugadi"],
+                prompt: "Taqiqlangan (qo'pol) so'zlarni ishlatmasdan, o'zbek madaniyatiga mos eng go'zal va hurmatli evfemizmni tanlang:",
+                options: [
+                    "Hayotdan ko'z yumdi / Boqiy dunyoga rihlat qildi",
+                    "Nafas olishdan to'xtadi / Tugadi",
+                    "O'lib qoldi / Yo'q bo'ldi"
+                ],
+                correct: 0,
+                reason: "O'zbek tilida «vafot etdi», «hayotdan ko'z yumdi», «rihlat qildi» kabi evfemizmlar marhumga hurmat va yaqinlariga hamdardlik bildiradi."
+            },
+            {
+                type: "Qadimiy Tabu Sababi",
+                target: "CHAYON VA ILON",
+                forbidden: ["Chayon", "Ilon", "Zaharli"],
+                prompt: "Nima uchun qadimgi o'zbeklar chayon va ilonni «oti yo'q», «arg'amchi», «gazanda» deb atashgan?",
+                options: [
+                    "Ularning haqiqiy nomini aytsa, eshitib chaqib oladi deb qo'rqishgan",
+                    "Chayon va ilon so'zlari boshqa tildan kirib kelgani uchun",
+                    "Bolalar bu so'zlarni talaffuz qila olmagani uchun"
+                ],
+                correct: 0,
+                reason: "Qadimgi animistik e'tiqodga ko'ra, so'z va narsa o'rtasida sehrli bog'liqlik bor deb hisoblangan. Nomini aytish xavfni chaqiradi deb o'ylashgan."
+            },
+            {
+                type: "Axloqiy Tabu",
+                target: "YOLG'ON GAPIRMOQ",
+                forbidden: ["Yolg'onchi", "Aldoqchi", "Firibgar"],
+                prompt: "Rasmiy yoki madaniyatli suhbatda «Sen yolg'on gapiryapsan!» deyish o'rniga qaysi evfemizmni ishlatish to'g'ri?",
+                options: [
+                    "Siz haqiqatdan biroz chetlashyapsiz / Noto'g'ri ma'lumot beryapsiz",
+                    "Sen g'irt aldoqchisan",
+                    "Og'zingdan chiqayotgan hammasi uydirma"
+                ],
+                correct: 0,
+                reason: "«Haqiqatdan chetlashmoq» yoki «noto'g'ri ma'lumot bermoq» suhbatdoshni haqorat qilmasdan fikr bildirish imkonini beradi."
+            },
+            {
+                type: "Oilaviy-An'anaviy Tabu",
+                target: "TURMUSH O'RTOG'INING ISMI",
+                forbidden: ["Ismini aytish", "Erim", "Xotinim"],
+                prompt: "An'anaviy o'zbek oilalarida ayollar turmush o'rtog'ining ismini to'g'ridan-to'g'ri aytmasdan qanday tabu-evfemizm ishlatishgan?",
+                options: [
+                    "«Uydagilar», «Xo'jayin», «Katta o'g'limning otasi»",
+                    "«Begona kishi», «Qo'shni»",
+                    "«Usta», «Boshliq»"
+                ],
+                correct: 0,
+                reason: "O'zbek milliy odobida turmush o'rtog'iga chuqur hurmat belgisi sifatida ismini aytish tabu hisoblangan va «xo'jayin», «uydagilar» kabi so'zlar ishlatilgan."
+            },
+            {
+                type: "Kasalliklar Tabusi",
+                target: "OG'IR KASALLIK (Masalan, saraton yoki chechak)",
+                forbidden: ["Saraton", "Chechak", "O'lat"],
+                prompt: "Qadimda odamlar og'ir yuqumli kasalliklar nomini aytishdan qo'rqib, ularni qanday yumshoq nomlar bilan atashgan?",
+                options: [
+                    "«Mehmon», «Gul», «Yomon kasallik»",
+                    "«Shamol», «Yomg'ir»",
+                    "«Tosh», «Temir»"
+                ],
+                correct: 0,
+                reason: "Masalan, chechak kasalligini «gul» yoki «mehmon» deb atash orqali kasallikning «ko'nglini olish» va yengil o'tishini niyat qilishgan."
+            },
+            {
+                type: "Zamonaviy Ijtimoiy Evfemizm",
+                target: "ISHDAN HAYDALMOQ",
+                forbidden: ["Haydaldi", "Quvildi", "Bo'shatildi"],
+                prompt: "Taqiqlangan qo'pol so'zlarni ishlatmasdan, xodimning ishdan ketganini madaniyatli tarzda qanday ifodalash mumkin?",
+                options: [
+                    "Shtat qisqarishi munosabati bilan mehnat shartnomasi bekor qilindi",
+                    "Uni ishxonadan haydab yuborishdi",
+                    "U endi keraksiz bo'lib qoldi va quvildi"
+                ],
+                correct: 0,
+                reason: "Rasmiy va madaniyatli nutqda inson qadr-qimmatini saqlash uchun yuridik evfemizmlar qo'llaniladi."
+            }
+        ];
+
+        // Stage 3: Context Decoder (Jargon & Argo Translator)
+        const DECODER_DIALOGUES = [
+            {
+                scene: "💻 IT Kompaniya Ofisi",
+                speaker: "Dasturchi Sardor:",
+                dialogue: "«Kecha kechasi yangi versiyani <span class='text-amber-400 font-bold underline decoration-wavy'>deploi</span> qildik, lekin ertalab bitta <span class='text-emerald-400 font-bold underline decoration-wavy'>bag</span> chiqib qoldi. Hozir <span class='text-indigo-400 font-bold underline decoration-wavy'>fiks</span> qilyapmiz.»",
+                question: "Ajratib ko'rsatilgan IT jargonlarining adabiy o'zbek tilidagi to'g'ri tarjimasi qaysi?",
+                options: [
+                    "Serverga joyladik — texnik xatolik — tuzatyapmiz",
+                    "O'chirib tashladik — virus — sotib olyapmiz",
+                    "Sotuvga chiqardik — mijoz — reklama qilyapmiz"
+                ],
+                correct: 0,
+                note: "Deploy (deploi) — dasturni serverga yuklab ishga tushirish; Bug (bag) — dastur kodi xatosi; Fix (fiks) — xatoni tuzatish."
+            },
+            {
+                scene: "🎓 Universitet Yotoqxonasi",
+                speaker: "Talaba Malika:",
+                dialogue: "«Ertaga <span class='text-amber-400 font-bold underline decoration-wavy'>ekzamenga</span> kirishim kerak, lekin konspektim yo'q. <span class='text-emerald-400 font-bold underline decoration-wavy'>Stipuxa</span> tushsa, <span class='text-indigo-400 font-bold underline decoration-wavy'>kseroks</span> qilib olaman.»",
+                question: "Talabalar jargonidagi ushbu so'zlarning adabiy tildagi muqobili qaysi?",
+                options: [
+                    "Imtihonga — stipendiya — nusxa ko'chirish",
+                    "Majlisga — oylik maosh — kitob sotib olish",
+                    "Kutubxonaga — qarz pul — qayta topshirish"
+                ],
+                correct: 0,
+                note: "Talabalar nutqida so'zlarni qisqartirish (ekzamen, stipuxa, kseroks) tezkor muloqot uchun xizmat qiladi."
+            },
+            {
+                scene: "🕵️ Qadimgi Abdollar (Sayyor Darveshlar) Argosidan",
+                speaker: "Qadimgi sayyor darvesh:",
+                dialogue: "«<span class='text-amber-400 font-bold underline decoration-wavy'>Kaftorda</span> odam ko'p ekan, <span class='text-emerald-400 font-bold underline decoration-wavy'>zamon</span> bilan <span class='text-indigo-400 font-bold underline decoration-wavy'>ob</span> topib, keyin yo'lga chiqamiz.»",
+                question: "O'zbek tilshunosligida o'rganilgan «Abdol tili» (maxfiy argo) bo'yicha bu gap nimani anglatadi?",
+                options: [
+                    "Qishloqda — non — suv",
+                    "Bozorda — oltin — ot",
+                    "Saroyda — kiyim — qurol"
+                ],
+                correct: 0,
+                note: "Abdollar (qadimgi sayyor guruhlar) begonalar tushunmasligi uchun qishloqni 'kaftor', nonni 'zamon', suvni 'ob' deb atashgan."
+            },
+            {
+                scene: "🎮 Kibersport (Geymerlar) Chati",
+                speaker: "O'yinchi Bekzod:",
+                dialogue: "«Oxirgi raundda jamoamiz <span class='text-amber-400 font-bold underline decoration-wavy'>AFK</span> bo'lib qoldi, raqib esa <span class='text-emerald-400 font-bold underline decoration-wavy'>imbalans</span> qurol bilan hammani <span class='text-indigo-400 font-bold underline decoration-wavy'>van-shot</span> qildi.»",
+                question: "Geymerlar jargonining adabiy tildagi ma'nosi nima?",
+                options: [
+                    "O'yindan chiqib/harakatsiz qoldi — haddan tashqari kuchli — bir zarbada mag'lub etdi",
+                    "G'alaba qozondi — kuchsiz — qochib ketdi",
+                    "Yangi darajaga o'tdi — qimmatbaho — himoyalandi"
+                ],
+                correct: 0,
+                note: "AFK (Away From Keyboard) — klaviaturadan uzoqda; Imbalans — muvozanatni buzadigan kuchli; One-shot — bir zarbada yengish."
+            },
+            {
+                scene: "🚗 Avtoustaxona Muhiti",
+                speaker: "Usta G'ayrat:",
+                dialogue: "«Mashinaning <span class='text-amber-400 font-bold underline decoration-wavy'>kuzovi</span> toza ekan, lekin <span class='text-emerald-400 font-bold underline decoration-wavy'>xodovoyini</span> qaratib, <span class='text-indigo-400 font-bold underline decoration-wavy'>mator moyini</span> almashtirish shart.»",
+                question: "Haydovchilar va ustalar jargonining adabiy texnik tildagi ma'nosi qaysi?",
+                options: [
+                    "Avtomobil tanasi — yurish qismi — dvigatel moyi",
+                    "G'ildiraklari — rul boshqaruvi — yoqilg'i baki",
+                    "Saloni — tormoz tizimi — sovutish suyuqligi"
+                ],
+                correct: 0,
+                note: "Texnik kasbiy jargonlar ustalarga muammoni qisqa va aniq tushuntirishga yordam beradi."
+            }
+        ];
+
+        // Stage 4: Boss Battle — Linguistic Master Exam (12 comprehensive questions)
+        const BOSS_QUESTIONS = [
+            {
+                q: "Argo va Jargon o'rtasidagi ENG ASOSIY farq nimada?",
+                options: [
+                    "Argoda asosiy maqsad — begonalardan sir saqlash (yashirinlik), jargonda esa — bir guruh/kasbga mansublik va tezkor muloqot",
+                    "Argo faqat yozma nutqda, jargon esa faqat she'riyatda ishlatiladi",
+                    "Argo rasmiy adabiy til me'yori hisoblanadi, jargon esa taqiqlangan so'zlar"
+                ],
+                correct: 0,
+                exp: "Argo (masalan, o'g'rilar yoki qadimgi dallollar tili) begona odam tushunmasligi uchun shifrlanadi; jargon (IT, talaba) esa yashirin emas, shunchaki guruhga xos."
+            },
+            {
+                q: "Qaysi qatorda faqat TABU va uning EVFEMIZMI juftligi berilgan?",
+                options: [
+                    "Kar — qulog'i og'ir; O'ldi — vafot etdi",
+                    "Stipendiya — stipuxa; Dastur xatosi — bag",
+                    "Pul — loy; Militsiya — qizil shapka"
+                ],
+                correct: 0,
+                exp: "Axloqiy va hurmat yuzasidan qo'pol so'zlarni yumshatish tabu-evfemizm hodisasidir."
+            },
+            {
+                q: "«Uning qo'li egri ekan, ehtiyot bo'ling» gapidagi «qo'li egri» iborasi qaysi hodisaga kiradi?",
+                options: [
+                    "Evfemizm («o'g'ri» so'zini yumshatib aytish)",
+                    "IT jargoni",
+                    "Qadimiy ovchilar argosi"
+                ],
+                correct: 0,
+                exp: "To'g'ridan-to'g'ri «o'g'ri» deyish o'rniga madaniyatliroq shaklda «qo'li egri» evfemizmi qo'llangan."
+            },
+            {
+                q: "Qadimgi o'zbek ovchilari va dehqonlari bo'rini «jonivor», «qashqir» yoki «iti» deb atashgan. Buning sababi nima?",
+                options: [
+                    "Bo'rining nomini aytsa, qo'ylarga hujum qiladi degan tabu-irim sababli",
+                    "Bo'ri so'zi boshqa tildan kirib kelgani uchun",
+                    "Ovchilar o'zaro maxfiy argo yaratgani uchun"
+                ],
+                correct: 0,
+                exp: "Yirtqich hayvonlarning nomini aytish ularni chaqiradi degan qadimiy tabu ishonchi mavjud bo'lgan."
+            },
+            {
+                q: "Quyidagi so'zlardan qaysi biri TALABALAR JARGONIga mansub?",
+                options: [
+                    "«Zachyotka», «shpora», «dum»",
+                    "«Deploi», «bekend», «kommit»",
+                    "«Gazanda», «oti yo'q», «arg'amchi»"
+                ],
+                correct: 0,
+                exp: "Zachyotka (reyting daftarchasi), shpora (shpargalka), dum (qarz fan) — talabalar jargoni."
+            },
+            {
+                q: "Nima uchun badiiy adabiyotda yozuvchilar ba'zan jargon va argo so'zlardan foydalanadilar?",
+                options: [
+                    "Qahramonning kasbi, ijtimoiy muhiti va xarakterini tabiiy ochib berish uchun",
+                    "Adabiy til qoidalarini buzish uchun",
+                    "Kitobxonlarni chalg'itish uchun"
+                ],
+                correct: 0,
+                exp: "Badiiy asarda personaj nutqini individuallashtirish (masalan, talaba yoki savdogar qiyofasini yaratish) uchun jargon/argo ishlatiladi."
+            },
+            {
+                q: "«Og'ir oyoq» iborasi o'zbek tilida qaysi holat uchun evfemizm sifatida ishlatiladi?",
+                options: [
+                    "Homilador ayolga nisbatan odob va hurmat yuzasidan",
+                    "Charchagan sportchiga nisbatan",
+                    "Sekin yuradigan keksa kishiga nisbatan"
+                ],
+                correct: 0,
+                exp: "O'zbek milliy odobida homilador ayolga nisbatan «homilador» so'zidan ko'ra «og'ir oyoq» evfemizmi yumshoqroq sanalgan."
+            },
+            {
+                q: "Quyidagilardan qaysi biri ARGO (yashirin til)ga misol bo'la oladi?",
+                options: [
+                    "Bozordagi dallollar xaridor oldida 1000 so'mni «bitta ko'k» yoki maxfiy kod bilan atashi",
+                    "Shifokorlarning «anamnez» va «retsept» so'zlarini ishlatishi",
+                    "Maktab o'quvchilarining «tanaffus» so'zini ishlatishi"
+                ],
+                correct: 0,
+                exp: "Xaridor (begona) narxni tushunmasligi uchun kodlangan so'z ishlatish — haqiqiy argo."
+            },
+            {
+                q: "«Anamnez», «ekg», «palata» kabi so'zlar nima deb ataladi? (Diqqat, tuzoq savol!)",
+                options: [
+                    "Kasbiy atamalar (terminlar) — ular jargon emas, rasmiy ilmiy-kasbiy so'zlar",
+                    "Tibbiyot argosi",
+                    "Diniy tabu so'zlar"
+                ],
+                correct: 0,
+                exp: "Ajoyib! Rasmiy ilmiy-kasbiy so'zlar TERMIN (atama) deyiladi, jargon esa ularning norasmiy, hissiy bo'yoqdor shaklidir."
+            },
+            {
+                q: "Yoshlar nutqidagi «vayb» (vibe) va «krinj» (cringe) so'zlari qaysi guruhga kiradi?",
+                options: [
+                    "Yoshlar jargoni (sleng)",
+                    "Qadimiy argo",
+                    "Axloqiy tabu"
+                ],
+                correct: 0,
+                exp: "Zamonaviy yoshlar o'z tengdoshlari davrasida his-tuyg'ularni ifodalash uchun ishlatadigan jargon."
+            },
+            {
+                q: "Tabu so'zlarning o'rnini bosuvchi yumshoq, madaniyatli iboralar tilshunoslikda nima deb ataladi?",
+                options: [
+                    "Evfemizm",
+                    "Arxaizm",
+                    "Neologizm"
+                ],
+                correct: 0,
+                exp: "Evfemizm (yunoncha 'euphemismos' — yaxshi gapirish) — tabu va qo'pol so'zlarni yumshatuvchi iboralar."
+            },
+            {
+                q: "O'zbek tilshunosligida «Abdol tili» (sayyor guruhlarning yashirin argosi) haqida kim ilmiy tadqiqotlar olib borgan?",
+                options: [
+                    "O'zbek dialektolog va leksikolog olimlari (masalan, A. Nurmonov, H. Ne'matov va boshqalar tadqiqotlarida tilga olingan)",
+                    "Faqat chet ellik sayyohlar",
+                    "Bu til hech qachon o'rganilmagan"
+                ],
+                correct: 0,
+                exp: "O'zbek tilshunosligida ijtimoiy dialektlar (argo, jargon, tabu) chuqur o'rganilgan va darsliklarga kiritilgan."
+            }
+        ];
+
+        // =========================================================================
+        // 4. GAME STATE & PERSISTENCE (LocalStorage)
+        // =========================================================================
+        const DEFAULT_STATE = {
+            xp: 0,
+            streak: 0,
+            maxStreak: 0,
+            theoryRead: false,
+            stage1Score: null, // out of 15
+            stage2Score: null, // out of 6
+            stage3Score: null, // out of 5
+            bossScore: null,   // out of 12
+            bossDefeated: false,
+            playerName: "Tilshunos Bilimdon",
+            badges: []
+        };
+
+        let gameState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('sozlar_dunyosi_uz_v1');
+                return saved ? { ...DEFAULT_STATE, ...JSON.parse(saved) } : { ...DEFAULT_STATE };
+            } catch (e) {
+                return { ...DEFAULT_STATE };
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('sozlar_dunyosi_uz_v1', JSON.stringify(gameState));
+            } catch (e) {}
+            updateHUD();
+        }
+
+        function getRank(xp) {
+            if (xp >= 1200) return "Tilshunos Akademik 🏆";
+            if (xp >= 800) return "So'z Zargari 💎";
+            if (xp >= 450) return "Leksikolog Ekspert 🎓";
+            if (xp >= 200) return "So'z Bilimdoni 📖";
+            return "Boshlang'ich Tadqiqotchi 🌱";
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-xp').textContent = gameState.xp;
+            document.getElementById('hud-streak').textContent = gameState.streak;
+            document.getElementById('hud-rank').textContent = getRank(gameState.xp);
+        }
+
+        function addXP(amount, isCorrect = true) {
+            if (isCorrect) {
+                gameState.streak += 1;
+                if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+                const bonus = Math.min(gameState.streak * 5, 30);
+                const totalGain = amount + bonus;
+                gameState.xp += totalGain;
+                showToast(`+${totalGain} XP (Seriya bonusi: +${bonus})`, 'success');
+            } else {
+                gameState.streak = 0;
+            }
+            checkBadges();
+            saveState();
+        }
+
+        function checkBadges() {
+            const list = [
+                { id: 'theory', name: "Nazariya Ustasi", icon: "📘", cond: () => gameState.theoryRead },
+                { id: 'detective', name: "So'z Detektivi", icon: "🔍", cond: () => gameState.stage1Score !== null && gameState.stage1Score >= 10 },
+                { id: 'taboo', name: "Odob va Tabu Bilimdoni", icon: "🛡️", cond: () => gameState.stage2Score !== null && gameState.stage2Score >= 4 },
+                { id: 'decoder', name: "Maxfiy Kod Tarjimoni", icon: "🔐", cond: () => gameState.stage3Score !== null && gameState.stage3Score >= 4 },
+                { id: 'streak5', name: "Olovli Seriya (5x)", icon: "🔥", cond: () => gameState.maxStreak >= 5 },
+                { id: 'boss', name: "Tilshunoslik Magistri", icon: "👑", cond: () => gameState.bossDefeated }
+            ];
+            list.forEach(b => {
+                if (b.cond() && !gameState.badges.includes(b.id)) {
+                    gameState.badges.push(b.id);
+                    showToast(`Yangi yutuq ochildi: ${b.icon} ${b.name}!`, 'badge');
+                }
+            });
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-950/90 border-emerald-500 text-emerald-200',
+                badge: 'bg-amber-950/95 border-amber-400 text-amber-200 shadow-amber-500/20',
+                info: 'bg-slate-900/95 border-indigo-500 text-indigo-200'
+            };
+            el.className = `px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-bold animate-pop ${styles[type] || styles.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s';
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+
+        function toggleSound() {
+            sfx.muted = !sfx.muted;
+            const btn = document.getElementById('sound-toggle');
+            btn.textContent = sfx.muted ? '🔇' : '🔊';
+            if (!sfx.muted) sfx.click();
+        }
+
+        // =========================================================================
+        // 5. VIEW ROUTER & DASHBOARD (LEVEL PROGRESSION MAP)
+        // =========================================================================
+        let activeTimer = null;
+
+        function clearActiveTimer() {
+            if (activeTimer) {
+                clearInterval(activeTimer);
+                activeTimer = null;
+            }
+        }
+
+        function switchView(viewName) {
+            clearActiveTimer();
+            sfx.click();
+            const app = document.getElementById('app-content');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (viewName === 'dashboard') renderDashboard(app);
+            else if (viewName === 'theory') renderTheory(app);
+            else if (viewName === 'stage1') startStage1(app);
+            else if (viewName === 'stage2') startStage2(app);
+            else if (viewName === 'stage3') startStage3(app);
+            else if (viewName === 'boss') startBossStage(app);
+            else if (viewName === 'certificate') renderCertificate(app);
+        }
+
+        function renderDashboard(container) {
+            const completedStages = [
+                gameState.theoryRead,
+                gameState.stage1Score !== null,
+                gameState.stage2Score !== null,
+                gameState.stage3Score !== null,
+                gameState.bossDefeated
+            ].filter(Boolean).length;
+            const progressPct = Math.round((completedStages / 5) * 100);
+
+            container.innerHTML = `
+                <div class="animate-pop space-y-8">
+                    <!-- Hero Banner -->
+                    <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden border border-amber-500/20">
+                        <div class="absolute -right-12 -top-12 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                            <div class="max-w-2xl">
+                                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-4">
+                                    ✨ O'zbek tili leksikologiyasi • Interaktiv sarguzasht
+                                </span>
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-white leading-tight mb-3">
+                                    So'zlarning yashirin olamiga xush kelibsiz!
+                                </h2>
+                                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                    Taqiqlangan <strong class="text-rose-300">Tabu</strong> so'zlar, sirli <strong class="text-purple-300">Argo</strong> kodlari va zamonaviy <strong class="text-emerald-300">Jargon</strong> iboralarini o'rganing, sinovlardan o'ting va <strong>Tilshunoslik Eksperti Sertifikati</strong>ni qo'lga kiriting!
+                                </p>
+                            </div>
+
+                            <!-- Overall Progress Card -->
+                            <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-5 min-w-[260px]">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs font-bold text-slate-400 uppercase">Umumiy jarayon</span>
+                                    <span class="text-sm font-extrabold text-amber-400">${progressPct}%</span>
+                                </div>
+                                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-4">
+                                    <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: ${progressPct}%"></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-center">
+                                    <div class="bg-slate-800/70 rounded-xl p-2">
+                                        <div class="text-lg font-extrabold text-white">${gameState.badges.length}/6</div>
+                                        <div class="text-[11px] text-slate-400">Yutuqlar</div>
+                                    </div>
+                                    <div class="bg-slate-800/70 rounded-xl p-2">
+                                        <div class="text-lg font-extrabold text-orange-400">${gameState.maxStreak}x</div>
+                                        <div class="text-[11px] text-slate-400">Eng uzun seriya</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progression Map Grid -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                                <span>🧭</span> O'yin Bosqichlari Xaritasi
+                            </h3>
+                            <button onclick="openResetModal()" class="text-xs text-slate-400 hover:text-rose-400 transition underline">
+                                Natijalarni tozalash
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <!-- Card 0: Theory Hub -->
+                            <div onclick="switchView('theory')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer flex flex-col justify-between relative overflow-hidden">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-2xl">📘</span>
+                                        ${gameState.theoryRead
+                                            ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ O\'rganildi</span>'
+                                            : '<span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">Tavsiya etiladi</span>'}
+                                    </div>
+                                    <h4 class="text-lg font-extrabold text-white mb-1">Nazariya Markazi</h4>
+                                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                                        Tabu, evfemizm, argo va jargonning ta'riflari, misollar va o'zaro farqlar jadvali.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-sky-400 text-xs font-bold">
+                                    <span>Bilimlarni ko'rish</span>
+                                    <span>→</span>
+                                </div>
+                            </div>
+
+                            <!-- Stage 1: Word Detective -->
+                            <div onclick="switchView('stage1')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl">🔍</span>
+                                        ${gameState.stage1Score !== null
+                                            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">Natija: ${gameState.stage1Score}/15</span>`
+                                            : '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">1-Bosqich</span>'}
+                                    </div>
+                                    <h4 class="text-lg font-extrabold text-white mb-1">1-Bosqich: So'z Detektivi</h4>
+                                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                                        15 ta gap ichidagi maxsus so'zlarni vaqt tugamasidan Tabu, Argo yoki Jargonga ajrating!
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-amber-400 text-xs font-bold">
+                                    <span>${gameState.stage1Score !== null ? 'Qayta o\'ynash' : 'Boshlash'}</span>
+                                    <span>→</span>
+                                </div>
+                            </div>
+
+                            <!-- Stage 2: Taboo Master -->
+                            <div onclick="switchView('stage2')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-2xl">🚫</span>
+                                        ${gameState.stage2Score !== null
+                                            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">Natija: ${gameState.stage2Score}/6</span>`
+                                            : '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">2-Bosqich</span>'}
+                                    </div>
+                                    <h4 class="text-lg font-extrabold text-white mb-1">2-Bosqich: Tabu Usta</h4>
+                                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                                        Taqiqlangan qo'pol so'zlarni chetlab o'tib, o'zbek madaniyatiga mos eng go'zal evfemizmlarni toping.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-rose-400 text-xs font-bold">
+                                    <span>${gameState.stage2Score !== null ? 'Qayta o\'ynash' : 'Boshlash'}</span>
+                                    <span>→</span>
+                                </div>
+                            </div>
+
+                            <!-- Stage 3: Context Decoder -->
+                            <div onclick="switchView('stage3')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl">🔐</span>
+                                        ${gameState.stage3Score !== null
+                                            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">Natija: ${gameState.stage3Score}/5</span>`
+                                            : '<span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">3-Bosqich</span>'}
+                                    </div>
+                                    <h4 class="text-lg font-extrabold text-white mb-1">3-Bosqich: Argo va Jargon Tarjimoni</h4>
+                                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                                        IT ofisi, talabalar yotoqxonasi va qadimgi abdollar dialoglarini adabiy tilga o'giring.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-emerald-400 text-xs font-bold">
+                                    <span>${gameState.stage3Score !== null ? 'Qayta o\'ynash' : 'Boshlash'}</span>
+                                    <span>→</span>
+                                </div>
+                            </div>
+
+                            <!-- Stage 4: Boss Battle -->
+                            <div onclick="switchView('boss')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer flex flex-col justify-between border border-purple-500/40">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-2xl">🐉</span>
+                                        ${gameState.bossDefeated
+                                            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ Yengildi (${gameState.bossScore}/12)</span>`
+                                            : '<span class="px-2.5 py-1 rounded-full bg-purple-500/30 text-purple-200 text-xs font-bold">4-Bosqich • BOSS</span>'}
+                                    </div>
+                                    <h4 class="text-lg font-extrabold text-white mb-1">4-Bosqich: Tilshunoslik Sinovi</h4>
+                                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                                        12 ta murakkab va chalg'ituvchi savoldan iborat yakuniy Boss jangi! Sertifikatni ochish sharti.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-purple-400 text-xs font-bold">
+                                    <span>${gameState.bossDefeated ? 'Qayta topshirish' : 'Jangga kirish'}</span>
+                                    <span>→</span>
+                                </div>
+                            </div>
+
+                            <!-- Certificate Card -->
+                            <div onclick="switchView('certificate')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer flex flex-col justify-between ${gameState.bossDefeated ? 'animate-glow border-amber-400/60' : 'opacity-85'}">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-2xl">🎓</span>
+                                        <span class="px-2.5 py-1 rounded-full ${gameState.bossDefeated ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} text-xs font-extrabold">
+                                            ${gameState.bossDefeated ? 'TAYYOR!' : 'Sertifikat'}
+                                        </span>
+                                    </div>
+                                    <h4 class="text-lg font-extrabold text-white mb-1">Rasmiy Sertifikat</h4>
+                                    <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+                                        Ismingizni kiriting va shaxsiy «Tilshunoslik Eksperti Sertifikati»ni yarating hamda yuklab oling.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between text-amber-300 text-xs font-bold">
+                                    <span>Sertifikatni ko'rish</span>
+                                    <span>→</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Achievements Showcase -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-base sm:text-lg font-extrabold text-white mb-4 flex items-center gap-2">
+                            <span>🏅</span> Yutuqlar va Nishonlar
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                            ${[
+                                { id: 'theory', name: "Nazariya Ustasi", icon: "📘" },
+                                { id: 'detective', name: "So'z Detektivi", icon: "🔍" },
+                                { id: 'taboo', name: "Tabu Bilimdoni", icon: "🛡️" },
+                                { id: 'decoder', name: "Kod Tarjimoni", icon: "🔐" },
+                                { id: 'streak5', name: "5x Seriya", icon: "🔥" },
+                                { id: 'boss', name: "Tilshunos Magistr", icon: "👑" }
+                            ].map(b => {
+                                const unlocked = gameState.badges.includes(b.id);
+                                return `
+                                    <div class="p-3 rounded-xl border text-center transition ${unlocked ? 'bg-amber-500/15 border-amber-400/50 text-white' : 'bg-slate-900/50 border-slate-800 text-slate-500 grayscale'}">
+                                        <div class="text-2xl mb-1">${b.icon}</div>
+                                        <div class="text-xs font-bold leading-tight">${b.name}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 6. THEORY & REFERENCE HUB
+        // =========================================================================
+        function renderTheory(container) {
+            if (!gameState.theoryRead) {
+                gameState.theoryRead = true;
+                gameState.xp += 50;
+                checkBadges();
+                saveState();
+                showToast("Nazariya o'rganildi! +50 XP qo'shildi", 'success');
+            }
+
+            container.innerHTML = `
+                <div class="animate-pop space-y-8">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Bilimlar bazasi</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Tabu, Argo va Jargon Nazariyasi</h2>
+                        </div>
+                        <button onclick="switchView('stage1')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg hover:scale-105 transition">
+                            1-Bosqichni boshlash →
+                        </button>
+                    </div>
+
+                    <!-- Three Pillars Cards -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        ${THEORY_DATA.map(item => `
+                            <div class="glass-card rounded-2xl p-6 border ${item.border} flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center gap-3 mb-4">
+                                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${item.color} flex items-center justify-center text-2xl shadow-lg">
+                                            ${item.icon}
+                                        </div>
+                                        <div>
+                                            <h3 class="font-extrabold text-lg text-white">${item.title}</h3>
+                                            <p class="text-xs text-slate-400">${item.badge}</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-slate-300 text-sm leading-relaxed mb-4">${item.definition}</p>
+                                    <div class="bg-slate-900/70 rounded-xl p-3 mb-4 border border-slate-800">
+                                        <span class="text-[11px] font-bold uppercase text-amber-400 block mb-1">Asosiy maqsadi:</span>
+                                        <p class="text-xs text-slate-200">${item.purpose}</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2.5">
+                                    <div class="text-xs font-bold uppercase text-slate-400">Jonli misollar:</div>
+                                    ${item.examples.map(ex => `
+                                        <div class="bg-slate-950/60 rounded-xl p-3 border border-slate-800/80">
+                                            <div class="flex items-center justify-between text-xs font-bold mb-1">
+                                                <span class="text-rose-300">${ex.raw}</span>
+                                                <span class="text-slate-500">➔</span>
+                                                <span class="text-emerald-300">${ex.safe}</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-400">${ex.note}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Interactive Comparison Table -->
+                    <div class="glass-card rounded-2xl p-6 overflow-x-auto">
+                        <h3 class="text-lg font-extrabold text-white mb-4">📊 Qiyosiy Tahlil Jadvali (Farqlarni eslab qoling!)</h3>
+                        <table class="w-full text-left border-collapse min-w-[640px]">
+                            <thead>
+                                <tr class="border-b border-slate-700 text-xs uppercase text-slate-400">
+                                    <th class="py-3 px-4">Mezon</th>
+                                    <th class="py-3 px-4 text-rose-400">Tabu (va Evfemizm)</th>
+                                    <th class="py-3 px-4 text-purple-400">Argo</th>
+                                    <th class="py-3 px-4 text-emerald-400">Jargon</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm divide-y divide-slate-800">
+                                <tr>
+                                    <td class="py-3.5 px-4 font-bold text-slate-300">Paydo bo'lish sababi</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Qo'rquv, diniy irim, odob va hurmat</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Konspiratsiya (begonalardan sir saqlash)</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Bir kasb, yosh yoki qiziqish guruhiga mansublik</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3.5 px-4 font-bold text-slate-300">Yashirinlik darajasi</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Hamma tushunadi, lekin aytish odobsizlik/xavfli</td>
+                                    <td class="py-3.5 px-4 text-purple-300 font-semibold">Juda yuqori (ataylab shifrlanadi)</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Yashirin emas, shunchaki guruhga xos</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3.5 px-4 font-bold text-slate-300">Kimlar ishlatadi?</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Butun jamiyat va madaniyat vakillari</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Yopiq guruhlar (sayyor savdogarlar, o'g'rilar)</td>
+                                    <td class="py-3.5 px-4 text-slate-300">Talabalar, IT mutaxassislar, geymerlar, ustalar</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3.5 px-4 font-bold text-slate-300">Yorqin misol</td>
+                                    <td class="py-3.5 px-4 text-rose-300">«Oti yo'q» (chayon), «vafot etdi»</td>
+                                    <td class="py-3.5 px-4 text-purple-300">«Loy» (pul), «zamon» (non — abdollar tilida)</td>
+                                    <td class="py-3.5 px-4 text-emerald-300">«Stipuxa», «bag», «deploi», «krinj»</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. STAGE 1: SO'Z DETEKTIVI (15-Question Timed Classification Arena)
+        // =========================================================================
+        function startStage1(container) {
+            let idx = 0;
+            let score = 0;
+            let timeLeft = 18;
+            let answered = false;
+
+            function renderQuestion() {
+                clearActiveTimer();
+                if (idx >= DETECTIVE_QUESTIONS.length) {
+                    finishStage1();
+                    return;
+                }
+                answered = false;
+                timeLeft = 18;
+                const q = DETECTIVE_QUESTIONS[idx];
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-pop space-y-6">
+                        <!-- Header & Timer -->
+                        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">
+                                    1-BOSQICH: SO'Z DETEKTIVI
+                                </span>
+                                <span class="text-sm font-bold text-slate-300">Savol ${idx + 1} / ${DETECTIVE_QUESTIONS.length}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-400">Vaqt:</span>
+                                <span id="s1-timer" class="px-3 py-1 rounded-lg bg-slate-800 text-amber-400 font-extrabold text-sm">${timeLeft}s</span>
+                            </div>
+                        </div>
+
+                        <!-- Question Card -->
+                        <div id="s1-card" class="glass-card rounded-3xl p-6 sm:p-8 text-center border border-slate-700/80">
+                            <div class="text-xs uppercase tracking-widest text-slate-400 font-bold mb-2">Ajratilgan so'z / ibora:</div>
+                            <h3 class="text-2xl sm:text-4xl font-extrabold text-amber-300 mb-4">${q.word}</h3>
+                            <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 max-w-xl mx-auto mb-8">
+                                <p class="text-slate-200 text-base sm:text-lg italic">${q.context}</p>
+                            </div>
+
+                            <p class="text-xs sm:text-sm text-slate-400 mb-4 font-semibold">Ushbu so'z qaysi leksik guruhga mansub?</p>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <button onclick="answerStage1('tabu')" class="s1-opt p-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-white font-extrabold transition flex flex-col items-center gap-1.5">
+                                    <span class="text-2xl">🚫</span>
+                                    <span>TABU / EVFEMIZM</span>
+                                    <span class="text-[11px] font-normal text-rose-200">Taqiq, irim yoki odob</span>
+                                </button>
+                                <button onclick="answerStage1('argo')" class="s1-opt p-4 rounded-2xl bg-purple-500/15 hover:bg-purple-500/30 border border-purple-500/40 text-white font-extrabold transition flex flex-col items-center gap-1.5">
+                                    <span class="text-2xl">🕵️</span>
+                                    <span>ARGO</span>
+                                    <span class="text-[11px] font-normal text-purple-200">Yashirin, shifrlangan til</span>
+                                </button>
+                                <button onclick="answerStage1('jargon')" class="s1-opt p-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/40 text-white font-extrabold transition flex flex-col items-center gap-1.5">
+                                    <span class="text-2xl">💻</span>
+                                    <span>JARGON</span>
+                                    <span class="text-[11px] font-normal text-emerald-200">Kasb, talaba, yoshlar tili</span>
+                                </button>
+                            </div>
+
+                            <!-- Feedback Area -->
+                            <div id="s1-feedback" class="hidden mt-6 p-4 rounded-2xl text-left"></div>
+                        </div>
+                    </div>
+                `;
+
+                activeTimer = setInterval(() => {
+                    if (answered) return;
+                    timeLeft--;
+                    const timerEl = document.getElementById('s1-timer');
+                    if (timerEl) {
+                        timerEl.textContent = timeLeft + 's';
+                        if (timeLeft <= 5) {
+                            timerEl.classList.add('text-rose-400', 'animate-pulse');
+                            sfx.tick();
+                        }
+                    }
+                    if (timeLeft <= 0) {
+                        answerStage1('timeout');
+                    }
+                }, 1000);
+            }
+
+            window.answerStage1 = function(choice) {
+                if (answered) return;
+                answered = true;
+                clearActiveTimer();
+                const q = DETECTIVE_QUESTIONS[idx];
+                const isCorrect = choice === q.answer;
+                const fb = document.getElementById('s1-feedback');
+                const card = document.getElementById('s1-card');
+
+                document.querySelectorAll('.s1-opt').forEach(b => b.disabled = true);
+
+                if (isCorrect) {
+                    score++;
+                    sfx.correct();
+                    addXP(25, true);
+                    fb.className = "mt-6 p-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 text-left animate-pop";
+                    fb.innerHTML = `<div class="font-extrabold text-emerald-400 mb-1">✅ To'g'ri topdingiz!</div><p class="text-sm">${q.explanation}</p>`;
+                } else {
+                    sfx.wrong();
+                    addXP(0, false);
+                    card.classList.add('animate-shake');
+                    fb.className = "mt-6 p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-200 text-left animate-pop";
+                    const label = choice === 'timeout' ? "⏰ Vaqt tugadi!" : "❌ Noto'g'ri javob!";
+                    fb.innerHTML = `<div class="font-extrabold text-rose-400 mb-1">${label}</div><p class="text-sm">${q.explanation}</p>`;
+                }
+
+                fb.innerHTML += `
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextStage1()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+                            ${idx + 1 < DETECTIVE_QUESTIONS.length ? 'Keyingi savol →' : 'Natijani ko\'rish →'}
+                        </button>
+                    </div>
+                `;
+            };
+
+            window.nextStage1 = function() {
+                sfx.click();
+                idx++;
+                renderQuestion();
+            };
+
+            function finishStage1() {
+                if (gameState.stage1Score === null || score > gameState.stage1Score) {
+                    gameState.stage1Score = score;
+                }
+                checkBadges();
+                saveState();
+                sfx.levelUp();
+                launchConfetti(80);
+
+                container.innerHTML = `
+                    <div class="max-w-xl mx-auto glass-card rounded-3xl p-8 text-center animate-pop border border-amber-500/40">
+                        <div class="text-5xl mb-4">🔍</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">1-Bosqich Yakunlandi!</h2>
+                        <p class="text-slate-300 text-sm mb-6">Siz «So'z Detektivi» sinovida barcha topshiriqlarni bajardingiz.</p>
+                        <div class="bg-slate-900/80 rounded-2xl p-5 mb-6 border border-slate-800">
+                            <div class="text-3xl font-extrabold text-amber-400 mb-1">${score} / ${DETECTIVE_QUESTIONS.length}</div>
+                            <div class="text-xs text-slate-400 uppercase font-bold">To'g'ri javoblar</div>
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="switchView('dashboard')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Xaritaga qaytish</button>
+                            <button onclick="switchView('stage2')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm">2-Bosqichga o'tish →</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderQuestion();
+        }
+
+        // =========================================================================
+        // 8. STAGE 2: TABU USTA (Cultural Taboo & Euphemism Challenge)
+        // =========================================================================
+        function startStage2(container) {
+            let idx = 0;
+            let score = 0;
+            let answered = false;
+
+            function renderTaboo() {
+                if (idx >= TABOO_CHALLENGES.length) {
+                    if (gameState.stage2Score === null || score > gameState.stage2Score) {
+                        gameState.stage2Score = score;
+                    }
+                    checkBadges();
+                    saveState();
+                    sfx.levelUp();
+                    launchConfetti(80);
+
+                    container.innerHTML = `
+                        <div class="max-w-xl mx-auto glass-card rounded-3xl p-8 text-center animate-pop border border-rose-500/40">
+                            <div class="text-5xl mb-4">🛡️</div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">2-Bosqich Yakunlandi!</h2>
+                            <p class="text-slate-300 text-sm mb-6">Siz o'zbek madaniyatidagi tabu va evfemizm qoidalarini a'lo darajada o'zlashtirdingiz.</p>
+                            <div class="bg-slate-900/80 rounded-2xl p-5 mb-6 border border-slate-800">
+                                <div class="text-3xl font-extrabold text-rose-400 mb-1">${score} / ${TABOO_CHALLENGES.length}</div>
+                                <div class="text-xs text-slate-400 uppercase font-bold">To'g'ri yechimlar</div>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <button onclick="switchView('dashboard')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Xaritaga qaytish</button>
+                                <button onclick="switchView('stage3')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-sm">3-Bosqichga o'tish →</button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                answered = false;
+                const item = TABOO_CHALLENGES[idx];
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-pop space-y-6">
+                        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-extrabold">2-BOSQICH: TABU USTA</span>
+                            <span class="text-sm font-bold text-slate-300">Topshiriq ${idx + 1} / ${TABOO_CHALLENGES.length}</span>
+                        </div>
+
+                        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-rose-500/30">
+                            <!-- Taboo Card Design -->
+                            <div class="max-w-md mx-auto bg-gradient-to-b from-rose-950/90 to-slate-900 border-2 border-rose-500/50 rounded-2xl p-5 mb-6 shadow-xl">
+                                <div class="text-[11px] uppercase tracking-widest text-rose-300 font-bold text-center mb-1">${item.type}</div>
+                                <div class="text-xl sm:text-2xl font-extrabold text-white text-center pb-3 border-b border-rose-500/30 mb-3">
+                                    ${item.target}
+                                </div>
+                                <div class="text-[11px] uppercase text-slate-400 font-bold text-center mb-2">🚫 Taqiqlangan (Tabu) so'zlar:</div>
+                                <div class="flex flex-wrap justify-center gap-2">
+                                    ${item.forbidden.map(f => `
+                                        <span class="px-3 py-1 rounded-lg bg-rose-600/30 border border-rose-500/50 text-rose-200 text-xs font-bold line-through">
+                                            ${f}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <p class="text-white font-bold text-base sm:text-lg mb-4 text-center">${item.prompt}</p>
+
+                            <div class="space-y-3">
+                                ${item.options.map((opt, i) => `
+                                    <button onclick="answerTaboo(${i})" class="s2-opt w-full text-left p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm sm:text-base font-semibold transition">
+                                        <span class="inline-block w-7 h-7 rounded-lg bg-slate-800 text-amber-400 font-extrabold text-center leading-7 mr-2">${['A', 'B', 'C'][i]}</span>
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div id="s2-feedback" class="hidden mt-6 p-4 rounded-2xl"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.answerTaboo = function(choiceIdx) {
+                if (answered) return;
+                answered = true;
+                const item = TABOO_CHALLENGES[idx];
+                const isCorrect = choiceIdx === item.correct;
+                const fb = document.getElementById('s2-feedback');
+
+                document.querySelectorAll('.s2-opt').forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === item.correct) btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                });
+
+                if (isCorrect) {
+                    score++;
+                    sfx.correct();
+                    addXP(35, true);
+                    fb.className = "mt-6 p-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 animate-pop";
+                    fb.innerHTML = `<div class="font-extrabold text-emerald-400 mb-1">✅ Ajoyib tanlov!</div><p class="text-sm">${item.reason}</p>`;
+                } else {
+                    sfx.wrong();
+                    addXP(0, false);
+                    fb.className = "mt-6 p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-200 animate-pop";
+                    fb.innerHTML = `<div class="font-extrabold text-rose-400 mb-1">❌ E'tibor bering!</div><p class="text-sm">${item.reason}</p>`;
+                }
+
+                fb.innerHTML += `
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextTaboo()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+                            Davom etish →
+                        </button>
+                    </div>
+                `;
+            };
+
+            window.nextTaboo = function() {
+                sfx.click();
+                idx++;
+                renderTaboo();
+            };
+
+            renderTaboo();
+        }
+
+        // =========================================================================
+        // 9. STAGE 3: JARGON VA ARGO TARJIMONI (Context Decoder)
+        // =========================================================================
+        function startStage3(container) {
+            let idx = 0;
+            let score = 0;
+            let answered = false;
+
+            function renderDecoder() {
+                if (idx >= DECODER_DIALOGUES.length) {
+                    if (gameState.stage3Score === null || score > gameState.stage3Score) {
+                        gameState.stage3Score = score;
+                    }
+                    checkBadges();
+                    saveState();
+                    sfx.levelUp();
+                    launchConfetti(80);
+
+                    container.innerHTML = `
+                        <div class="max-w-xl mx-auto glass-card rounded-3xl p-8 text-center animate-pop border border-emerald-500/40">
+                            <div class="text-5xl mb-4">🔐</div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">3-Bosqich Yakunlandi!</h2>
+                            <p class="text-slate-300 text-sm mb-6">Siz turli kasb va guruhlar tilini adabiy tilga mahorat bilan tarjima qildingiz.</p>
+                            <div class="bg-slate-900/80 rounded-2xl p-5 mb-6 border border-slate-800">
+                                <div class="text-3xl font-extrabold text-emerald-400 mb-1">${score} / ${DECODER_DIALOGUES.length}</div>
+                                <div class="text-xs text-slate-400 uppercase font-bold">To'g'ri tarjimalar</div>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <button onclick="switchView('dashboard')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Xaritaga qaytish</button>
+                                <button onclick="switchView('boss')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-extrabold text-sm">Boss Jangiga o'tish →</button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                answered = false;
+                const d = DECODER_DIALOGUES[idx];
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-pop space-y-6">
+                        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">3-BOSQICH: ARGO VA JARGON TARJIMONI</span>
+                            <span class="text-sm font-bold text-slate-300">Dialog ${idx + 1} / ${DECODER_DIALOGUES.length}</span>
+                        </div>
+
+                        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-emerald-500/30">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 text-emerald-300 text-xs font-bold mb-4">
+                                ${d.scene}
+                            </div>
+
+                            <!-- Chat Bubble Dialogue -->
+                            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 mb-6">
+                                <div class="text-xs font-bold text-slate-400 mb-1">${d.speaker}</div>
+                                <p class="text-base sm:text-xl text-white leading-relaxed">${d.dialogue}</p>
+                            </div>
+
+                            <p class="text-slate-200 font-bold text-sm sm:text-base mb-4">${d.question}</p>
+
+                            <div class="space-y-3">
+                                ${d.options.map((opt, i) => `
+                                    <button onclick="answerDecoder(${i})" class="s3-opt w-full text-left p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm sm:text-base font-semibold transition">
+                                        <span class="inline-block w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 font-extrabold text-center leading-7 mr-2">${i + 1}</span>
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div id="s3-feedback" class="hidden mt-6 p-4 rounded-2xl"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.answerDecoder = function(choiceIdx) {
+                if (answered) return;
+                answered = true;
+                const d = DECODER_DIALOGUES[idx];
+                const isCorrect = choiceIdx === d.correct;
+                const fb = document.getElementById('s3-feedback');
+
+                document.querySelectorAll('.s3-opt').forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === d.correct) btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                });
+
+                if (isCorrect) {
+                    score++;
+                    sfx.correct();
+                    addXP(40, true);
+                    fb.className = "mt-6 p-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 animate-pop";
+                    fb.innerHTML = `<div class="font-extrabold text-emerald-400 mb-1">✅ To'g'ri tarjima!</div><p class="text-sm">${d.note}</p>`;
+                } else {
+                    sfx.wrong();
+                    addXP(0, false);
+                    fb.className = "mt-6 p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-200 animate-pop";
+                    fb.innerHTML = `<div class="font-extrabold text-rose-400 mb-1">❌ Xato tarjima!</div><p class="text-sm">${d.note}</p>`;
+                }
+
+                fb.innerHTML += `
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextDecoder()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
+                            Keyingi dialog →
+                        </button>
+                    </div>
+                `;
+            };
+
+            window.nextDecoder = function() {
+                sfx.click();
+                idx++;
+                renderDecoder();
+            };
+
+            renderDecoder();
+        }
+
+        // =========================================================================
+        // 10. STAGE 4: BOSS BATTLE — TILSHUNOSLIK SINOVI (12-Question Final Boss)
+        // =========================================================================
+        function startBossStage(container) {
+            let idx = 0;
+            let score = 0;
+            let bossHP = 100;
+            let playerHP = 100;
+            let answered = false;
+
+            function renderBoss() {
+                if (idx >= BOSS_QUESTIONS.length || playerHP <= 0) {
+                    const passed = score >= 8 && playerHP > 0;
+                    if (gameState.bossScore === null || score > gameState.bossScore) {
+                        gameState.bossScore = score;
+                    }
+                    if (passed) {
+                        gameState.bossDefeated = true;
+                        gameState.xp += 250;
+                        sfx.levelUp();
+                        launchConfetti(140);
+                    } else {
+                        sfx.wrong();
+                    }
+                    checkBadges();
+                    saveState();
+
+                    container.innerHTML = `
+                        <div class="max-w-xl mx-auto glass-card rounded-3xl p-8 text-center animate-pop border ${passed ? 'border-amber-400/60' : 'border-rose-500/50'}">
+                            <div class="text-6xl mb-4">${passed ? '👑' : '⚔️'}</div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                                ${passed ? 'TABRIKLAYMIZ! BOSS YENGILDI!' : 'Jangda biroz kuch yetmadi!'}
+                            </h2>
+                            <p class="text-slate-300 text-sm mb-6">
+                                ${passed
+                                    ? "Siz Tilshunoslik Sinovidan muvaffaqiyatli o'tdingiz (+250 XP) va Rasmiy Sertifikatni ochdingiz!"
+                                    : "Sertifikatni ochish uchun kamida 8 ta savolga to'g'ri javob berishingiz kerak. Yana bir bor urinib ko'ring!"}
+                            </p>
+                            <div class="bg-slate-900/80 rounded-2xl p-5 mb-6 border border-slate-800">
+                                <div class="text-3xl font-extrabold ${passed ? 'text-amber-400' : 'text-rose-400'} mb-1">${score} / ${BOSS_QUESTIONS.length}</div>
+                                <div class="text-xs text-slate-400 uppercase font-bold">Yakuniy ball (O'tish bali: 8)</div>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <button onclick="switchView('dashboard')" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Xaritaga qaytish</button>
+                                ${passed
+                                    ? `<button onclick="switchView('certificate')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg animate-glow">🎓 Sertifikatni olish →</button>`
+                                    : `<button onclick="switchView('boss')" class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm">Qayta jang qilish</button>`}
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                answered = false;
+                const q = BOSS_QUESTIONS[idx];
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto animate-pop space-y-6">
+                        <!-- Boss Health Bars -->
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 border border-purple-500/40">
+                            <div class="flex flex-col sm:flex-row justify-between gap-4">
+                                <div class="flex-1">
+                                    <div class="flex justify-between text-xs font-extrabold mb-1">
+                                        <span class="text-emerald-400">🛡️ SIZNING JONINGIZ</span>
+                                        <span class="text-white">${playerHP}%</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden">
+                                        <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${playerHP}%"></div>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between text-xs font-extrabold mb-1">
+                                        <span class="text-purple-400">🐉 LEKSIKOLOG BOSS</span>
+                                        <span class="text-white">${Math.max(0, Math.round(bossHP))}%</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-purple-500 to-rose-500 transition-all duration-300" style="width: ${Math.max(0, bossHP)}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question Box -->
+                        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-purple-500/30">
+                            <div class="text-xs font-extrabold text-purple-300 uppercase mb-2">
+                                Savol ${idx + 1} / ${BOSS_QUESTIONS.length}
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white leading-snug mb-6">${q.q}</h3>
+
+                            <div class="space-y-3">
+                                ${q.options.map((opt, i) => `
+                                    <button onclick="answerBoss(${i})" class="s4-opt w-full text-left p-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm sm:text-base font-semibold transition">
+                                        <span class="inline-block w-7 h-7 rounded-lg bg-purple-500/20 text-purple-300 font-extrabold text-center leading-7 mr-2">${['I', 'II', 'III'][i]}</span>
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <div id="s4-feedback" class="hidden mt-6 p-4 rounded-2xl"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.answerBoss = function(choiceIdx) {
+                if (answered) return;
+                answered = true;
+                const q = BOSS_QUESTIONS[idx];
+                const isCorrect = choiceIdx === q.correct;
+                const fb = document.getElementById('s4-feedback');
+
+                document.querySelectorAll('.s4-opt').forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === q.correct) btn.classList.add('border-emerald-500', 'bg-emerald-950/50');
+                });
+
+                if (isCorrect) {
+                    score++;
+                    bossHP -= (100 / 10);
+                    sfx.correct();
+                    addXP(50, true);
+                    fb.className = "mt-6 p-4 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-200 animate-pop";
+                    fb.innerHTML = `<div class="font-extrabold text-emerald-400 mb-1">⚔️ Kuchli zarba! To'g'ri javob!</div><p class="text-sm">${q.exp}</p>`;
+                } else {
+                    playerHP -= 20;
+                    sfx.wrong();
+                    addXP(0, false);
+                    fb.className = "mt-6 p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-200 animate-pop";
+                    fb.innerHTML = `<div class="font-extrabold text-rose-400 mb-1">💥 Boss hujum qildi (-20% jon)!</div><p class="text-sm">${q.exp}</p>`;
+                }
+
+                fb.innerHTML += `
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextBoss()" class="px-5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-extrabold text-sm">
+                            Davom etish →
+                        </button>
+                    </div>
+                `;
+            };
+
+            window.nextBoss = function() {
+                sfx.click();
+                idx++;
+                renderBoss();
+            };
+
+            renderBoss();
+        }
+
+        // =========================================================================
+        // 11. COMPLETION CERTIFICATE & STATS VIEW
+        // =========================================================================
+        function renderCertificate(container) {
+            const today = new Date().toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
+            const unlocked = gameState.bossDefeated;
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto animate-pop space-y-6">
+                    <!-- Controls Bar -->
+                    <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="w-full sm:w-auto flex-1">
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Sertifikat egasining ism-familiyasi:</label>
+                            <input type="text" id="cert-name-input" value="${gameState.playerName}" oninput="updateCertName(this.value)" placeholder="Ism va familiyangizni kiriting..."
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div class="flex items-center gap-3 w-full sm:w-auto justify-end pt-2 sm:pt-5">
+                            ${unlocked
+                                ? `<button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg hover:scale-105 transition flex items-center gap-2">
+                                    <span>🖨️</span> Chop etish / PDF saqlash
+                                   </button>`
+                                : `<button onclick="switchView('boss')" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm">
+                                    Avval Boss jangini yuting →
+                                   </button>`}
+                        </div>
+                    </div>
+
+                    ${!unlocked ? `
+                        <div class="bg-amber-500/15 border border-amber-500/40 rounded-2xl p-4 text-center text-amber-200 text-sm">
+                            ⚠️ Eslatma: Quyida sertifikat namunasi ko'rsatilgan. Uni rasman faollashtirish uchun <strong>4-Bosqich: Tilshunoslik Sinovi</strong>dan muvaffaqiyatli o'ting!
+                        </div>
+                    ` : ''}
+
+                    <!-- Prestigious Printable Certificate -->
+                    <div id="certificate-printable" class="relative bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 border-8 border-double border-amber-400/80 rounded-3xl p-8 sm:p-14 text-center shadow-2xl overflow-hidden ${!unlocked ? 'opacity-75' : ''}">
+                        <!-- Decorative corner ornaments -->
+                        <div class="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-amber-400/60 rounded-tl-xl"></div>
+                        <div class="absolute top-4 right-4 w-16 h-16 border-t-2 border-r-2 border-amber-400/60 rounded-tr-xl"></div>
+                        <div class="absolute bottom-4 left-4 w-16 h-16 border-b-2 border-l-2 border-amber-400/60 rounded-bl-xl"></div>
+                        <div class="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-amber-400/60 rounded-br-xl"></div>
+
+                        <div class="text-4xl mb-3">🏛️</div>
+                        <div class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-400 font-extrabold mb-2">
+                            O'zbek Tili Leksikologiyasi Akademiyasi
+                        </div>
+                        <h2 class="font-serif-cert text-3xl sm:text-5xl font-bold text-white tracking-wide mb-6">
+                            SERTIFIKAT
+                        </h2>
+
+                        <p class="text-slate-300 text-sm sm:text-base mb-3">Ushbu faxriy sertifikat</p>
+
+                        <div id="cert-display-name" class="font-serif-cert text-2xl sm:text-4xl font-bold text-amber-300 border-b-2 border-amber-400/40 inline-block px-8 pb-2 mb-6">
+                            ${gameState.playerName || "Tilshunos Bilimdon"}
+                        </div>
+
+                        <p class="max-w-2xl mx-auto text-slate-200 text-sm sm:text-base leading-relaxed mb-8">
+                            «So'zlar Dunyosi: Tabu, Argo va Jargon» interaktiv ta'limiy dasturining barcha nazariy va amaliy sinovlarini muvaffaqiyatli yakunlagani uchun berildi.
+                        </p>
+
+                        <!-- Stats Box inside Certificate -->
+                        <div class="grid grid-cols-3 gap-4 max-w-xl mx-auto bg-slate-950/60 border border-amber-500/30 rounded-2xl p-4 mb-8">
+                            <div>
+                                <div class="text-[11px] text-slate-400 uppercase">To'plangan XP</div>
+                                <div class="text-lg sm:text-xl font-extrabold text-amber-400">${gameState.xp} XP</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-slate-400 uppercase">Berilgan unvon</div>
+                                <div class="text-xs sm:text-sm font-extrabold text-white mt-1">${getRank(gameState.xp)}</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] text-slate-400 uppercase">Boss Sinovi</div>
+                                <div class="text-lg sm:text-xl font-extrabold text-emerald-400">${gameState.bossScore ?? 0}/12</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between max-w-2xl mx-auto pt-4 border-t border-slate-800 text-xs text-slate-400 gap-4">
+                            <div>Sana: <strong class="text-slate-200">${today}</strong></div>
+                            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 font-extrabold flex items-center justify-center text-center leading-tight text-[10px] shadow-lg">
+                                RASMIY<br>MUHR
+                            </div>
+                            <div>Maqom: <strong class="text-emerald-400">${unlocked ? 'TASDIQLANGAN' : 'NAMUNA'}</strong></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.updateCertName = function(val) {
+            gameState.playerName = val;
+            saveState();
+            const disp = document.getElementById('cert-display-name');
+            if (disp) disp.textContent = val || "Tilshunos Bilimdon";
+        };
+
+        // =========================================================================
+        // 12. RESET MODAL HANDLERS & INITIALIZATION
+        // =========================================================================
+        function openResetModal() {
+            sfx.click();
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            sfx.click();
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            localStorage.removeItem('sozlar_dunyosi_uz_v1');
+            gameState = { ...DEFAULT_STATE };
+            saveState();
+            closeResetModal();
+            showToast("Barcha natijalar tozalandi", "info");
+            switchView('dashboard');
+        }
+
+        // Boot App
+        window.onload = function() {
+            updateHUD();
+            switchView('dashboard');
+        };
+    </script>
+</body>
+</html>
